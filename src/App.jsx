@@ -1,6 +1,7 @@
 import * as React from 'react';
 import Item from './components/Item';
 import List from './components/List';
+import Search from './components/Search';
 
 const list = [
   {
@@ -27,13 +28,15 @@ const list = [
 
 
 function App() {
+
+
+
   return (
+    
     <div>
       <h1>Minhas Histórias hacker</h1>
 
-      <label htmlFor="search">Procurar: </label>
-      <input type="text" id="search" />
-
+      <Search/>
       <hr />
       <List list={list}/>
 
