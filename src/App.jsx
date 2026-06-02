@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, {useState, useEffect} from 'react';
 import Item from './components/Item';
 import List from './components/List';
 import Search from './components/Search';
@@ -28,6 +28,21 @@ const list = [
 
 
 function App() {
+  const [searchTerm, setSearchTerm] = useState(localStorage.getItem('searchTerm') || '');
+  
+    const handleChange = (event) => {
+      setSearchTerm(event.target.value);
+    };
+
+    useEffect(()=> {
+      localStorage.setItem  ('searchTerm', searchTerm );
+    },[searchTerm]
+    );
+
+    //logica de filtro
+    const filtredList = list.filter(
+      function(item){return item.title.toLowerCase().includes(searchTerm.toLowerCase());}
+    );
 
 
 
@@ -36,11 +51,11 @@ function App() {
     <div>
       <h1>Minhas Histórias hacker</h1>
 
-      <Search/>
+      <Search onSearch={handleChange} searchTerm={searchTerm}/>
       <hr />
-      <List list={list}/>
+      <List list={filtredList}/>
 
-    </div>
+    </div >
   );
 
 }
