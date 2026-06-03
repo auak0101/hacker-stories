@@ -1,59 +1,78 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import Item from './components/Item';
 import List from './components/List';
 import Search from './components/Search';
 
-const list = [
-  {
-    title: 'React',
-    url: 'https://reactjs.org/',
-    author: 'Jordan walke',
-    num_comments: 3,
-    points: 4,
-    objectID: 0,
-
-  },
-  {
-    title: 'Redux',
-    url: 'https://redux.js.org/',
-    author: 'Dan Abramov',
-    num_comments: 2,
-    points: 5,
-    objectID: 1,
-  },
-
-]
 
 
 
 
 function App() {
   const [searchTerm, setSearchTerm] = useState(localStorage.getItem('searchTerm') || '');
-  
-    const handleChange = (event) => {
-      setSearchTerm(event.target.value);
-    };
 
-    useEffect(()=> {
-      localStorage.setItem  ('searchTerm', searchTerm );
-    },[searchTerm]
-    );
+  const handleChange = (event) => {
+    setSearchTerm(event.target.value);
+  };
 
-    //logica de filtro
-    const filtredList = list.filter(
-      function(item){return item.title.toLowerCase().includes(searchTerm.toLowerCase());}
-    );
+  const [stories, setStories] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isError, setISError] = useState(false);
+
+
+  useEffect(() => {
+    localStorage.setItem('searchTerm', searchTerm);
+  }, [searchTerm]
+  );
+
+  useEffect(() => {
+    setIsLoading(true);
+    setISError(false);
+    ;
+
+
+    fetch(`https://hn.algolia.com/api/v1/search?query=${searchTerm}`)
+      .then(Response => Response.json())
+      .then(result => {
+        setStories(result.hits);
+        setIsLoading(false);
+      })
+
+      .catch(() => {
+        setISError(true);
+        setIsLoading(false);
+      });
+
+  }, [searchTerm]);
+
+  const filtredList = stories.filter(function (item) {
+    const title = (item && (item.title || item.story_title) || '').toLowerCase();
+    return title.includes(searchTerm.toLowerCase());
+  });
+
+
+
+
+  //logica de filtro
+//  const filtredList = stories.filter(
+//     function (item) { return item.title.toLowerCase().includes(searchTerm.toLowerCase()); }
+//   );
 
 
 
   return (
-    
+
     <div>
       <h1>Minhas Histórias hacker</h1>
 
-      <Search onSearch={handleChange} searchTerm={searchTerm}/>
+      <Search onSearch={handleChange} searchTerm={searchTerm} />
       <hr />
-      <List list={filtredList}/>
+      {isError && <p>Algo deu errado ao carregar histórias.</p>}
+
+      {isLoading ? (<p>Carregando histórias . . .</p>)
+        :
+        (<List list={filtredList} />
+        )}
+
 
     </div >
   );
