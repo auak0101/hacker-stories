@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import styles from '../../src/App.module.css';
+import styles from '../App.module.css';
 
 function Search({ onSearch, searchTerm}){
 /*  Os props deste função são passados de um componente externo, como no exemplo:
